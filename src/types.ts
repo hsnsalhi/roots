@@ -86,6 +86,8 @@ export interface RootFile {
   nouns: Noun[];
   maqayis: string | null;
   maqayis_ed: string | null;
+  /** the lemma Ibn Faris's entry is printed under: «أب» for أبب, «أتو» for أتي */
+  maqayis_head?: string | null;
   mufradat: string | null;
   mufradat_ed: string | null;
   /** Ibn Faris's core-meaning sentence for the root */

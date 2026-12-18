@@ -43,13 +43,16 @@
   أفعال المعاجم القديمة (وهي غير مشكولة) تُستخرج آليًا بصيغ الاستشهاد المعتادة في مادّة الجذر (فَعَلَ يَفْعُلُ، المصادر، الأوزان المزيدة المميِّزة)،
   فهي توثيق تقريبي قد يفوته فعل أو يخطئ في آخر.
 - **فضاء الحروف**: معلم ثلاثي الأبعاد على طريقة الرياضيات (`#/space`): المحور الأول للحرف الأول من الجذر، والثاني للثاني، والثالث (الارتفاع) للثالث،
-  فكلّ جذر ثلاثي نقطة إحداثياتها حروفه الثلاثة وهي تمثّل الجذر وفعله؛ والحرف الواحد مستوٍ، والحرفان خطّ هو الجذر الثنائي (عمود قائم على مربّعه من أرض الفضاء)،
-  والتقاء الحروف الثلاثة نقطة. تُختار الحروف من ثلاثية ( · ، · ، · ) أو من المحاور، وتتدرّج اللوحة من الحرف (مخرجه وصفاته وما قيل في معناه) إلى الجذر الثنائي
-  (معناه الجامع) إلى الجذر الثلاثي (أصله عند ابن فارس وفعله) ثم جيرانه الذين يخالفونه في حرف واحد. ترتيب المحاور ألفبائي أو بحسب المخارج (ترتيب الخليل).
-  يضمّ الفضاء 1608 جذرًا قرآنيًا ثلاثيًا و3648 جذرًا فعليًا من خارج القرآن (معجم الرموز) من أصل 21952 موضعًا ممكنًا. ومعاني الحروف المعروضة فرضيات منسوبة
-  (جدول العلايلي وأقوال للشدياق، نقلًا عن دراسة محكَّمة)، في ملف `scripts/letter_meanings.json` القابل للتعديل.
+  فكلّ جذر ثلاثي نقطة إحداثياتها حروفه الثلاثة وهي تمثّل الجذر وفعله؛ والحرف الواحد مستوٍ، والحرفان خطّ، والتقاء الحروف الثلاثة نقطة.
+  والفضاء قائم على **«مقاييس اللغة» لابن فارس، ت 1004 م (395 هـ)**: النقاط هي الجذور التي جعل لها ابن فارس «أصلًا» (4727 جذرًا، منها 1563 في القرآن)،
+  ومع كلّ نقطة عبارة أصلها بلفظه ونصّ مدخلها عند الطلب؛ والخطّ الذي يثبت فيه الحرفان الأولان هو «الباب» عنده (باب القاف والطاء وما يثلثهما)
+  يفتتحه المضاعف (قطّ). أما **معنى الحرف** فلا نصّ لابن فارس فيه، فهو هنا استقراء من عباراته: صُنّفت ألفاظه في عبارات «الأصل» (القطع، الجمع، الستر…)
+  في 47 حقلًا (`scripts/notion_fields.json`)، وعُدّ لكلّ حرف في كلّ موضع ما يتكرّر في أصول جذوره أكثر من المتوقَّع (اختبار فوق‑هندسي، مع تصحيح
+  بنيامين‑هوخبرغ للمقارنات المتعددة)؛ فثبت 58 اقترانًا، مثل الغين أولًا مع الستر (21 جذرًا من 129 والمتوقَّع 2.8) والفاء أولًا مع الفتح والميم آخرًا
+  مع القطع. والنقر على حقل يضيء جذوره في الفضاء. ترتيب المحاور ألفبائي أو بحسب المخارج (ترتيب الخليل). وأقوال العلايلي والشدياق في معاني الحروف
+  باقية في بطاقة الحرف مطويّةً منسوبة إلى أصحابها (`scripts/letter_meanings.json`).
 - **الأرقام**: 1651 جذرًا (منها 941 ورد منه فعل)، 1470 فعلًا قرآنيًا في 19353 موضعًا، 3163 مشتقًّا اسميًا، 6236 آية؛
-  و7967 فعلًا في المعاجم منها 6497 لم ترد في القرآن.
+  و8257 فعلًا في المعاجم منها 6787 لم ترد في القرآن.
 
 ## المصادر والتراخيص
 
@@ -83,19 +86,14 @@ est donné par cinq dictionnaires classiques (Ibn Fāris, *Maqāyīs al-lugha* ;
 
 **Espace des lettres** (`#/space`) : un repère 3D « comme en mathématiques » où chaque axe porte une radicale (1re, 2e, 3e) ; chaque racine
 trilitère est le point dont les coordonnées sont ses trois lettres, et ce point représente le verbe. Une lettre est un plan, deux lettres une
-droite (la racine bilitère, colonne dressée sur sa case du sol), trois lettres un point. Le panneau va de la lettre (articulation, traits,
-sens proposés et attribués) à la racine bilitère (sens commun) puis à la racine trilitère (sens d'Ibn Fāris, verbe) et à ses voisines.
-Les axes sont ordonnés alphabétiquement ou par points d'articulation (ordre d'al-Ḫalīl). 1 608 racines coraniques et 3 648 racines verbales
-hors Coran (Arramooz) sur 21 952 positions possibles.
-
-## Déploiement (GitHub Pages)
-
-Le workflow `.github/workflows/deploy.yml` construit le site à chaque push sur la branche `main` et publie le dossier
-`dist/` dans la branche `gh-pages`. GitHub Pages sert cette branche à l'adresse `https://<utilisateur>.github.io/<dépôt>/`.
-
-Si le site n'apparaît pas après le premier déploiement, activez Pages une seule fois à la main :
-**Settings → Pages → Build and deployment → Source : Deploy from a branch → Branch : `gh-pages` / `(root)`**.
-La configuration Vite utilise une base relative, donc n'importe quel sous-chemin fonctionne.
+droite, trois lettres un point. L'espace repose sur le *Maqāyīs al-luġa* d'Ibn Fāris (m. 1004 / 395 H) : les points sont les 4 727 racines
+auxquelles il donne un « aṣl » (dont 1 563 coraniques), chacune avec sa formule (« يدل على … ») et son entrée complète à la demande ; la droite
+des deux premières lettres est son chapitre (« باب القاف والطاء وما يثلثهما »), ouvert par la racine redoublée. Ibn Fāris ne donne pas de sens à
+une lettre isolée : ce que la fiche d'une lettre affiche est une induction à partir de ses propres formules. Ses mots (القطع, الجمع, الستر…) sont
+classés en 47 champs (`scripts/notion_fields.json`), et pour chaque lettre à chaque position on compte les racines dont l'aṣl relève de chaque
+champ, comparé à l'attendu (test hypergéométrique exact, correction de Benjamini-Hochberg à 5 %) : 58 associations subsistent, par exemple
+ġayn initial et « couvrir » (21 racines sur 129 pour 2,8 attendues), fāʾ initial et « ouvrir », mīm final et « couper ». Un clic sur un champ
+allume ses racines dans l'espace. Les sens proposés par al-ʿAlāyilī et al-Šidyāq restent consultables, repliés et attribués.
 
 ## Développement local
 
@@ -117,8 +115,11 @@ python3 scripts/build_data.py # écrit public/data/index.json, roots/*.json, qur
 
 Le script aligne mot à mot la morphologie du corpus avec le texte de Tanzil (la basmala d'ouverture est détachée du premier
 verset des sourates), regroupe les occurrences par lemme et par forme (temps, personne, voix, mode), puis extrait les entrées
-des deux dictionnaires (édition Shamela/JK pour Ibn Fāris, édition Masaha/JK pour al-Rāghib) en supprimant l'apparat des éditeurs modernes.
-Couverture : 1 549 entrées d'Ibn Fāris, 1 547 du Kitāb al-ʿAyn, 1 523 d'al-Rāghib, 1 593 du Ṣiḥāḥ, 1 301 du Tahḏīb, 1 370 du Muḥkam,
+des deux dictionnaires (édition Shamela pour Ibn Fāris, édition Masaha/JK pour al-Rāghib) en supprimant l'apparat des éditeurs modernes.
+Le *Maqāyīs* est lu en entier par `scripts/maqayis.py` : livres par première lettre, chapitre des racines redoublées, chapitres « X و Y وما
+يثلثهما », entrées des racines faibles (une seule entrée pour و et ي, la forme hamzée traitée à l'intérieur), mots coupés par les titres de
+l'édition numérique recousus avec l'édition JK comme témoin ; de chaque entrée est tirée la phrase où Ibn Fāris énonce l'aṣl.
+Couverture : 1 563 entrées d'Ibn Fāris, 1 547 du Kitāb al-ʿAyn, 1 523 d'al-Rāghib, 1 593 du Ṣiḥāḥ, 1 301 du Tahḏīb, 1 370 du Muḥkam,
 1 626 du Lisān, 1 537 du Qāmūs et 1 628 du Tāǧ al-ʿarūs pour 1 651 racines. Les trois dictionnaires de l'école d'al-Ḫalīl (ʿAyn, Tahḏīb,
 Muḥkam) sont organisés par groupes de lettres et permutations (تقاليب) : `scripts/lexica.py` reconstitue la racine de chaque entrée à
 partir des titres de chapitres et relève les verdicts « مستعمل / مهمل » d'al-Ḫalīl, affichés dans la section « تقاليب الجذر » de chaque racine.
@@ -131,7 +132,7 @@ les cadres de citation habituels (فعل يفعل, noms verbaux et participes de
 un verbe déjà connu est « attesté » par le dictionnaire, un verbe inconnu des sources vocalisées n'est « découvert » que par
 un cadre non ambigu. Chaque verbe porte la liste de ses sources et un extrait de l'entrée. Les lemmes du corpus qui ne sont pas
 des formes de citation (يُحْمَدُ, مَلَكَتْ) sont ramenés à l'accompli de 3e personne par appariement avec ce lexique.
-Résultat : 7 967 verbes, dont 6 497 absents du Coran.
+Résultat : 8 257 verbes, dont 6 787 absents du Coran.
 Le « sens commun » (المعنى الجامع) affiché sous chaque arbre vient du fichier `scripts/bi_meanings.json` : une synthèse
 prudente, groupe par groupe, des sens fondamentaux qu'Ibn Fāris donne aux racines du groupe (null quand aucun fil conducteur
 net ne se dégage). C'est une interprétation révisable, pas une entrée de dictionnaire ; le fichier peut être corrigé à la main.
@@ -146,7 +147,9 @@ scripts/build_data.py       pipeline de données ;  scripts/dicts.py : analyseur
 scripts/lexicon.py          verbes hors Coran : Arramooz, Wiktionnaire, dictionnaires classiques (morphologie, attestation, fusion)
 scripts/lexica.py           analyseurs du ʿAyn, du Tahḏīb, du Muḥkam et du Tāǧ ; verdicts d'al-Ḫalīl sur les permutations
 scripts/extract_wiktionary.py   réduction de l'extrait kaikki.org du Wiktionnaire
-scripts/build_space.py      données de l'« espace des lettres » (space.json) ; scripts/letter_meanings.json : sens proposés pour les lettres
+scripts/maqayis.py          analyseur complet du Maqāyīs d'Ibn Fāris : entrées, racines, formule de l'aṣl
+scripts/notions.py          induction : notions des formules d'Ibn Fāris, champs (notion_fields.json), profils des lettres et des chapitres
+scripts/build_space.py      données de l'« espace des lettres » (space.json, maqayis/NN.json) ; scripts/letter_meanings.json : autres sens proposés
 src/space/                  vue « espace des lettres » : repère 3D (three.js) dont les axes sont les trois radicales, panneau lettre → bilitère → trilitère
 public/data/                données générées (≈ 80 Mo ; Tahḏīb, Muḥkam, Lisān et Tāǧ dans data/dict/, chargés à la demande par racine)
 .github/workflows/          déploiement GitHub Pages

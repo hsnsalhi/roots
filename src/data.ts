@@ -50,8 +50,26 @@ export function loadDict(code: string, id: string): Promise<string | null> {
 
 let spacePromise: Promise<SpaceFile> | null = null;
 
-/** The data of the letter space (verb and core meaning of every triliteral root, roots outside the Quran, letter meanings) */
+/** The data of the letter space: Ibn Faris's roots with his أصل, their fields of meaning, what recurs for each letter */
 export function loadSpace(): Promise<SpaceFile> {
   if (!spacePromise) spacePromise = getJSON<SpaceFile>(`${BASE}/space.json`);
   return spacePromise;
+}
+
+const maqayisCache = new Map<number, Promise<Record<string, [string, string]>>>();
+
+/**
+ * Ibn Faris's entry (Maqayis al-Lugha) for a root outside the Quran, by its
+ * normalised letters: [heading, text].  The entries are stored one file per
+ * first letter; those of the Quranic roots are in their own root files.
+ */
+export function loadMaqayisEntry(letters: string, alphabet: string[]): Promise<[string, string] | null> {
+  const i = alphabet.indexOf(letters[0]);
+  if (i < 0) return Promise.resolve(null);
+  let p = maqayisCache.get(i);
+  if (!p) {
+    p = getJSON<Record<string, [string, string]>>(`${BASE}/maqayis/${String(i).padStart(2, '0')}.json`);
+    maqayisCache.set(i, p);
+  }
+  return p.then((m) => m[letters] ?? null);
 }

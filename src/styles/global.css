@@ -560,3 +560,38 @@ kbd { font-family: inherit; background: var(--bg-2); border: 1px solid var(--lin
   .sp-label { font-size: 13px; }
   .sp-label.sel { font-size: 21px; }
 }
+
+/* the letter space on Ibn Faris: fields of meaning */
+.sp-fieldrows { display: grid; gap: 6px; margin: 8px 0; }
+.sp-fieldrow { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.sp-fieldrow > a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 8px 12px; text-decoration: none; color: inherit; }
+.sp-fieldrow > a:hover { background: var(--bg-2); }
+.sp-fieldrow.on { border-color: var(--gold); }
+.sp-fieldrow.on > a { background: var(--mark); }
+.sp-fieldrow .nm { font-weight: 600; font-size: 16px; display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.sp-fieldrow .num { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.sp-fieldrow .num b { font-size: 18px; color: var(--ink); font-family: var(--font-title); }
+.sp-fieldrow .exp { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-3); }
+.sp-fieldrow .bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--gold); position: relative; overflow: hidden; margin-top: 3px; }
+.sp-fieldrow .bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--ink-3); }
+.list.sp-in { padding: 4px 6px 6px; border-top: 1px dashed var(--line); max-height: 420px; overflow: auto; }
+.list li.lit button { background: var(--mark); border-color: var(--gold-2); }
+.sp-ftag { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; line-height: 1.7; text-decoration: none; color: var(--ink-2); margin: 2px 0; margin-inline-end: 4px; background: var(--panel-solid); }
+.sp-ftag:hover { border-color: var(--gold); color: var(--ink); }
+.sp-ftag.on { background: var(--mark); border-color: var(--gold-2); color: var(--ink); font-weight: 600; }
+.sp-ftag small { color: var(--ink-3); font-size: 11.5px; font-weight: 400; }
+.sp-word { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 10px; border-radius: 8px; background: var(--bg-2); font-family: var(--font-title); font-size: 17px; }
+.sp-word small { font-family: var(--font-body); font-size: 11.5px; color: var(--ink-3); }
+.sp-also { display: grid; gap: 6px; margin: 8px 0 4px; }
+.sp-also > div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; }
+.sp-mine { margin: 4px 0 8px; }
+.sp-others { margin-top: 10px; }
+.sp-others .cite { font-size: 14.5px; }
+.cite.asl { font-family: var(--font-title); font-size: 21px; line-height: 1.75; color: var(--ink); border-inline-start-color: var(--gold); }
+.cite.asl .from { font-family: var(--font-body); }
+.meaning-card.alt { background: var(--bg-2); border-color: var(--line); }
+.meaning-card.alt .txt { font-size: 19px; }
+.meaning-card button.plain { font: inherit; color: inherit; text-align: start; line-height: inherit; }
+.meaning-card button.plain:hover { color: var(--green); }
+.sp-label.mk { color: var(--gold); }
+.dot.mk { background: var(--gold); }

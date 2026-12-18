@@ -107,6 +107,7 @@ export class SpaceScene {
   private sel: Sel = [undefined, undefined, undefined];
   private hover = -1;
   private selected = -1;
+  private mark: Uint8Array | null = null;   // the roots of the field that is lit up
 
   private palette: Palette;
   private geoQ = new THREE.IcosahedronGeometry(1, 2);
@@ -285,6 +286,18 @@ export class SpaceScene {
     this.buildTicks();
     this.buildFurniture();
     this.hover = -1;
+    this.applySelection();
+  }
+
+  /** Light up some of the roots (those of a field of meaning); null puts the light out */
+  setMark(keys: Set<number> | null) {
+    if (!keys && !this.mark) return;
+    if (keys) {
+      this.mark = new Uint8Array(this.roots.length);
+      for (const k of keys) if (k < this.mark.length) this.mark[k] = 1;
+    } else {
+      this.mark = null;
+    }
     this.applySelection();
   }
 
@@ -575,6 +588,7 @@ export class SpaceScene {
     const mq = this.meshQ;
     const mx = this.meshX;
     if (!mq || !mx) return;
+    const mark = this.mark && this.mark.length === n ? this.mark : null;
     for (let k = 0; k < n; k++) {
       const r = this.roots[k];
       const { hit } = matchOf(r.l, sel);
@@ -599,6 +613,16 @@ export class SpaceScene {
           level = 0;
           scale *= r.kind === 2 ? 0.42 : 0.28;
           this.tmpColor.lerp(pal.fog, 0.84);
+        }
+      }
+      if (mark && hit === set && k !== this.selected) {
+        // among the roots in view, those of the field stand out and the others step back
+        if (mark[k]) {
+          this.tmpColor.copy(pal.gold);
+          scale *= set === 0 ? (r.kind === 2 ? 2.5 : 1.45) : r.kind === 2 ? 1.25 : 1.12;
+        } else {
+          this.tmpColor.lerp(pal.fog, set === 0 ? 0.74 : 0.55);
+          scale *= set === 0 ? 0.5 : 0.68;
         }
       }
       if (k === this.hover) scale *= 1.25;
@@ -660,19 +684,27 @@ export class SpaceScene {
   private rebuildLabels(set: number) {
     const list: number[] = [];
     const visible = (k: number) => this.showExtra || this.roots[k].kind !== 2;
+    const mark = this.mark && this.mark.length === this.roots.length ? this.mark : null;
+    const byRank = (a: number, b: number) => {
+      const ra = this.roots[a];
+      const rb = this.roots[b];
+      if (mark && mark[a] !== mark[b]) return mark[b] - mark[a];
+      if ((ra.kind === 2) !== (rb.kind === 2)) return ra.kind === 2 ? 1 : -1;
+      return rb.occ - ra.occ || a - b;
+    };
     if (set === 0) {
       const max = this.container.clientWidth < 600 ? 34 : 90;
-      for (const k of this.byOcc) {
+      let pool = this.byOcc;
+      if (mark) {
+        pool = [];
+        for (let k = 0; k < this.roots.length; k++) if (mark[k] && visible(k)) pool.push(k);
+        pool.sort(byRank);
+      }
+      for (const k of pool) {
         if (list.length >= max) break;
         list.push(k);
       }
     } else {
-      const byRank = (a: number, b: number) => {
-        const ra = this.roots[a];
-        const rb = this.roots[b];
-        if ((ra.kind === 2) !== (rb.kind === 2)) return ra.kind === 2 ? 1 : -1;
-        return rb.occ - ra.occ || a - b;
-      };
       const full: number[] = [];
       const near: number[] = [];
       for (let k = 0; k < this.roots.length; k++) {
@@ -698,8 +730,8 @@ export class SpaceScene {
       const r = this.roots[k];
       const el = this.labelPool[i];
       const isSel = k === this.selected;
-      const strong = set > 0 && this.level[k] === 2;
-      el.className = 'sp-label' + (r.kind === 2 ? ' x' : '') + (strong ? ' hi' : '') + (isSel ? ' sel' : '');
+      const strong = mark ? mark[k] === 1 && this.level[k] === 2 : set > 0 && this.level[k] === 2;
+      el.className = 'sp-label' + (r.kind === 2 && !(mark && mark[k]) ? ' x' : '') + (strong ? ' hi' : '') + (mark && mark[k] ? ' mk' : '') + (isSel ? ' sel' : '');
       el.textContent = (set >= 2 && strong && r.verb) || r.l;
       el.style.display = '';
       el.style.opacity = '0';

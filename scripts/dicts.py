@@ -1,11 +1,8 @@
-"""Parsers for the two classical dictionaries used by the app.
+"""Helpers shared by the dictionary parsers, and the parser of al-Raghib.
 
-Both texts come from the OpenITI corpus (mARkdown format):
+The texts come from the OpenITI corpus (mARkdown format):
 
-* Ibn Faris (d. 1004 CE / 395 AH), Mu'jam Maqayis al-Lugha  — every entry opens with the
-  root's letters spelled out ("القاف واللام والباء ...") and gives the root's
-  core meaning(s).  Primary edition: Shamela0021710 (section headings
-  ``### | (root)``); fallback: JK008008 (inline ``( root )`` headings).
+* Ibn Faris (d. 1004 CE / 395 AH), Mu'jam Maqayis al-Lugha — read by maqayis.py.
 * Al-Raghib al-Isfahani (d. 1108 CE / 502 AH), al-Mufradat fi Gharib al-Qur'an — the
   classic dictionary of Quranic vocabulary, organised by root.  Primary
   edition: Masaha003644 (each headword is a one-word paragraph); fallback:
@@ -204,72 +201,8 @@ def resolve_roots(h: str, body: str, rootsN: dict[str, str], lemma_index, freq,
     return chosen
 
 
-# --------------------------------------------------------------------------
-# Ibn Faris
-# --------------------------------------------------------------------------
-_HEAD_TAIL = re.compile(r"(\s*(ms\d+|PageV\d+P\d+))+\s*$")
-
-
 def _after_header(txt: str) -> str:
     return txt.split("#META#Header#End#", 1)[1] if "#META#Header#End#" in txt else txt
-
-
-def parse_maqayis_shamela(path: str) -> list[tuple[str, str]]:
-    txt = _after_header(open(path, encoding="utf-8").read())
-    heads = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r"^### \|+ ?(.*)$", txt, flags=re.M)]
-    entries = []
-    for i, (pos, end0, h) in enumerate(heads):
-        end = heads[i + 1][0] if i + 1 < len(heads) else len(txt)
-        hh = _HEAD_TAIL.sub("", h.strip())
-        m = re.fullmatch(r"\(?\s*\[?\s*([%s]{2,6})\s*\]?\s*\)?" % AR, hh)
-        if not m:
-            continue
-        entries.append((m.group(1), txt[end0:end]))
-    return entries
-
-
-def parse_maqayis_jk(path: str) -> list[tuple[str, str]]:
-    txt = _after_header(open(path, encoding="utf-8").read())
-    cands = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r"\( ?([%s]{2,5}) ?\)" % AR, txt)]
-    entries = []
-    for i, (pos, end0, h) in enumerate(cands):
-        end = cands[i + 1][0] if i + 1 < len(cands) else len(txt)
-        body = txt[end0:end]
-        cut = re.search(r"^# \| \d* ?\( ?(كتاب|باب)", body, flags=re.M)
-        if cut:
-            body = body[:cut.start()]
-        entries.append((h, body))
-    return entries
-
-
-def load_maqayis(paths: dict[str, str], roots: set[str], lemma_index, freq) -> dict[str, dict]:
-    """Return {root: {"text":..., "ed":..., "verified": bool}}."""
-    rootsN = {hn(r): r for r in roots}
-    result: dict[str, dict] = {}
-    for ed, parser in (("shamela", parse_maqayis_shamela), ("jk", parse_maqayis_jk)):
-        if ed not in paths:
-            continue
-        per_root: dict[str, list] = defaultdict(list)
-        for h, body in parser(paths[ed]):
-            spelled = spelled_letters(body)
-            targets = resolve_roots(h, body, rootsN, lemma_index, freq, spelled=spelled)
-            if not targets:
-                continue
-            cleaned = clean_body(body, ed)
-            if len(cleaned) < 40:
-                continue
-            letters = spelled[0]
-            for root in targets:
-                verified = bool(letters) and hn(root).startswith(letters[:2])
-                per_root[root].append((verified, cleaned))
-        for root, lst in per_root.items():
-            if root in result:
-                continue
-            good = [c for v, c in lst if v] or [c for v, c in lst]
-            longest = max(len(c) for c in good)
-            good = [c for c in good if len(c) >= 120 or len(c) == longest]
-            result[root] = {"text": "\n\n".join(dict.fromkeys(good)), "ed": ed, "verified": any(v for v, _ in lst)}
-    return result
 
 
 # --------------------------------------------------------------------------

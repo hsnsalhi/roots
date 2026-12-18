@@ -295,7 +295,12 @@ function RootSection({ bi, file, index, onVerb }: { bi: BiRoot; file: RootFile; 
       </div>
 
       <h3>المعنى في المعاجم</h3>
-      <DictEntry key={file.id + 'm'} title="مقاييس اللغة" author="ابن فارس، ت 1004 م (395 هـ)" text={file.maqayis} />
+      <DictEntry
+        key={file.id + 'm'}
+        title="مقاييس اللغة"
+        author={'ابن فارس، ت 1004 م (395 هـ)' + (file.maqayis_head && file.maqayis_head !== file.letters.join('') ? ` · مادّة «${file.maqayis_head}»` : '')}
+        text={file.maqayis}
+      />
       <DictEntry key={file.id + 'a'} title="كتاب العين" author={SOURCES.ayn.who} text={file.ayn ?? null} />
       <DictEntry key={file.id + 'r'} title="المفردات في غريب القرآن" author="الراغب الأصفهاني، ت 1108 م (502 هـ)" text={file.mufradat} />
       <DictEntry key={file.id + 's'} title="الصحاح" author={SOURCES.sh.who} text={file.sihah ?? null} />

@@ -14,7 +14,8 @@ Inputs (scripts/sources/, see fetch_sources.sh):
 
 Outputs (public/data/):
   index.json             every root with statistics + lemmas (for the forest & search)
-  space.json             the letter space: verb and core meaning of every triliteral root (build_space.py)
+  space.json, maqayis/   the letter space on Ibn Faris's roots: his أصل for every root, the fields of meaning
+                         and what recurs for each letter; his entries for the roots outside the Quran (build_space.py)
   roots/<id>.json        one file per root: verbs (with every Quranic occurrence),
                          nominal derivatives, dictionary entries
   quran/<sura>.json      the Quran text, tokenised to match the corpus word numbering
@@ -31,7 +32,8 @@ import xml.etree.ElementTree as ET
 from collections import Counter, OrderedDict, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dicts import hn, load_maqayis, load_mufradat, strip_diacritics, unmapped_headwords  # noqa: E402
+from dicts import hn, load_mufradat, strip_diacritics, unmapped_headwords  # noqa: E402
+from maqayis import entry_gist, parse_maqayis_full, place_entries  # noqa: E402
 from lexicon import build_lexicon, khalil_verdicts, load_arramooz, load_classical, load_wiktionary  # noqa: E402
 from lexica import norm_root as lex_norm, perm_key  # noqa: E402
 
@@ -42,27 +44,6 @@ OUT = os.path.join(ROOT, "public", "data")
 ALPHABET = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي"
 ORDER = {c: i for i, c in enumerate(ALPHABET)}
 WEAK = set("وي")
-
-_LETTER_NAMES = "همزة|باء|تاء|ثاء|جيم|حاء|خاء|دال|ذال|راء|زاء|زاي|سين|شين|صاد|ضاد|طاء|ظاء|عين|غين|فاء|قاف|كاف|لام|ميم|نون|هاء|واو|ياء"
-_GIST_LEAD = re.compile(r"^(?:\s*و?\s*ال(?:%s))+(?:\s*و?\s*الحرف\s+المعتل(?:\s*وهو\s+ال(?:واو|ياء))?)?(?:\s*و?\s*ال(?:مهموز|مضاعف))?\s*[:،,]?\s*" % _LETTER_NAMES)
-
-
-def gist(text: str | None) -> str | None:
-    """The core-meaning sentence of an Ibn Faris entry, without the spelled letters."""
-    if not text:
-        return None
-    p = text.split("\n")[0]
-    q = _GIST_LEAD.sub("", p)
-    m = re.search(r"[.؛]", q)
-    if m and m.start() > 25:
-        q = q[:m.start()]
-    q = q.strip(" :،,.؛")
-    if len(q) > 230:
-        cut = q[:230]
-        i = max(cut.rfind("،"), cut.rfind(" "))
-        q = cut[:i if i > 120 else 230] + "…"
-    return q or None
-
 
 def load_bi_meanings() -> dict[str, str]:
     """Curated general meanings of the biliteral groups (scripts/bi_meanings.json)."""
@@ -265,11 +246,35 @@ def main():
 
     # ---- dictionaries -----------------------------------------------------
     root_set = set(roots)
-    maq = load_maqayis({"shamela": os.path.join(SRC, "maqayis_shamela.txt"), "jk": os.path.join(SRC, "maqayis_jk.txt")},
-                       root_set, lemma_index, root_occ)
+    rootsN = {norm_root(r): r for r in roots}
+    arr = load_arramooz(os.path.join(SRC, "arramooz.sqlite"))
+    # Ibn Faris: the whole book, every root of two or three letters with its أصل;
+    # the Quranic roots take their entry from it, the others go to the letter space
+    mq_entries = parse_maqayis_full(os.path.join(SRC, "maqayis_shamela.txt"), os.path.join(SRC, "maqayis_jk.txt"))
+    mq_placed = place_entries(mq_entries, set(rootsN), set(arr))
+    maq: dict[str, dict] = {}
+    for n, e in mq_placed.items():
+        if n in rootsN:
+            maq[rootsN[n]] = {"text": e["text"], "ed": "shamela", "head": e["head"], "gist": entry_gist(e),
+                              "verified": True}
+    # the corpus files some words under the other weak letter (ابن under بني, where
+    # Ibn Faris has it under بنو): the sister entry is added when it speaks of the
+    # Quranic words of the root
+    mq_sisters = []
+    for n, r in rootsN.items():
+        if r not in maq or len(n) != 3 or n[2] not in "وي":
+            continue
+        s = n[:2] + ("ي" if n[2] == "و" else "و")
+        e = mq_placed.get(s)
+        if e and s not in rootsN and e["text"] not in maq[r]["text"]:
+            hits = sum(e["text"].count(lem) for lem in set(lemma_index[r]) if len(lem) >= 3)
+            if hits >= 3:
+                maq[r]["text"] += "\n" + e["text"]
+                mq_sisters.append((r, e["head"], hits))
+    print("maqayis: entries", len(mq_entries), " roots", len(mq_placed), " sister entries added", mq_sisters)
     muf = load_mufradat({"masaha": os.path.join(SRC, "mufradat_masaha.txt"), "jk": os.path.join(SRC, "mufradat_jk.txt")},
                         root_set, lemma_index, root_occ)
-    print(f"maqayis entries {len(maq)}  ({sum(1 for v in maq.values() if v['verified'])} verified)  mufradat entries {len(muf)}")
+    print(f"maqayis entries {len(maq)}  mufradat entries {len(muf)}")
     miss_m = sorted((r for r in roots if r not in maq), key=lambda r: -root_occ[r])
     miss_f = sorted((r for r in roots if r not in muf), key=lambda r: -root_occ[r])
     print("maqayis missing", len(miss_m), [(r, root_occ[r]) for r in miss_m[:40]])
@@ -278,7 +283,6 @@ def main():
         print("unmapped mufradat headwords:", unmapped_headwords({"masaha": os.path.join(SRC, "mufradat_masaha.txt")}, root_set).most_common())
 
     # ---- verbs beyond the Quran ------------------------------------------
-    arr = load_arramooz(os.path.join(SRC, "arramooz.sqlite"))
     wik = load_wiktionary(os.path.join(SRC, "wiktionary_verbs.jsonl"), {norm_root(r) for r in roots} | set(arr))
     heads: dict[str, set[str]] = {}
     classical = load_classical({"ls": os.path.join(SRC, "lisan.txt"), "qm": os.path.join(SRC, "qamus.txt"),
@@ -312,7 +316,6 @@ def main():
         os.rmdir(os.path.join(OUT, "lisan"))
     index = []
     id_of = {r: f"r{i:04d}" for i, r in enumerate(ordered)}
-    rootsN = {norm_root(r): r for r in roots}
     PERM_SOURCES = ("ayn", "thd", "sh", "mhk", "ls", "taj", "ar", "wk")
 
     def permutations_of(r: str) -> list[dict]:
@@ -336,7 +339,7 @@ def main():
                 item["q"] = id_of[cr]
                 item["v"] = len(roots[cr]["verbs"])
                 item["n"] = len(roots[cr]["nouns"])
-                g = gist(maq.get(cr, {}).get("text"))
+                g = maq.get(cr, {}).get("gist")
                 if g:
                     item["g"] = g
             srcs = [c for c in PERM_SOURCES if cand in heads.get(c, ())]
@@ -391,7 +394,8 @@ def main():
             "verbs": verbs, "nouns": nouns,
             "lexicon": lex,
             "maqayis": maq.get(r, {}).get("text"), "maqayis_ed": maq.get(r, {}).get("ed"),
-            "gist": gist(maq.get(r, {}).get("text")),
+            "maqayis_head": maq.get(r, {}).get("head"),
+            "gist": maq.get(r, {}).get("gist"),
             "mufradat": muf.get(r, {}).get("text"), "mufradat_ed": muf.get(r, {}).get("ed"),
             "ayn": classical.get("ayn", {}).get(r),
             "qamus": classical.get("qm", {}).get(r), "sihah": classical.get("sh", {}).get(r),
@@ -436,7 +440,7 @@ def main():
         json.dump({"meta": meta, "roots": index, "bi": bi}, f, ensure_ascii=False, separators=(",", ":"))
     # ---- the three-dimensional letter space (space.json), from the files just written
     from build_space import build_space
-    print("space.json:", json.dumps(build_space(OUT, arr), ensure_ascii=False))
+    print("space.json:", json.dumps(build_space(OUT, arr, mq_placed), ensure_ascii=False))
     print("done in", dt.datetime.now() - t0)
     print(json.dumps(meta["counts"], ensure_ascii=False))
 
