@@ -126,6 +126,9 @@ export default function Forest3D({ bis, letter, onSelect }: Props) {
         <span className="chip">
           <b>{arNum(bis.length)}</b> شجرة · <b>{arNum(bis.reduce((s, b) => s + b.roots.length, 0))}</b> جذرًا
         </span>
+        <a className="chip btn" href="#/space" style={{ textDecoration: 'none' }} title="معلم ثلاثي الأبعاد: كلّ جذر نقطة إحداثياتها حروفه الثلاثة">
+          فضاء الحروف <span aria-hidden="true">←</span>
+        </a>
         {hint && ready && (
           <span className="chip hint">
             اسحب للدوران · العجلة للاقتراب · الزر الأيمن للتحريك · انقر على شجرة

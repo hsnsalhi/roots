@@ -42,6 +42,12 @@
 - **أفعال المعاجم**: عند كلّ فعل شارات بالمصادر التي وُجد فيها: القرآن، الرموز (معجم الرموز الوسيط)، ويكاموس، العين، التهذيب، الصحاح، المحكم، اللسان، القاموس، التاج.
   أفعال المعاجم القديمة (وهي غير مشكولة) تُستخرج آليًا بصيغ الاستشهاد المعتادة في مادّة الجذر (فَعَلَ يَفْعُلُ، المصادر، الأوزان المزيدة المميِّزة)،
   فهي توثيق تقريبي قد يفوته فعل أو يخطئ في آخر.
+- **فضاء الحروف**: معلم ثلاثي الأبعاد على طريقة الرياضيات (`#/space`): المحور الأول للحرف الأول من الجذر، والثاني للثاني، والثالث (الارتفاع) للثالث،
+  فكلّ جذر ثلاثي نقطة إحداثياتها حروفه الثلاثة وهي تمثّل الجذر وفعله؛ والحرف الواحد مستوٍ، والحرفان خطّ هو الجذر الثنائي (عمود قائم على مربّعه من أرض الفضاء)،
+  والتقاء الحروف الثلاثة نقطة. تُختار الحروف من ثلاثية ( · ، · ، · ) أو من المحاور، وتتدرّج اللوحة من الحرف (مخرجه وصفاته وما قيل في معناه) إلى الجذر الثنائي
+  (معناه الجامع) إلى الجذر الثلاثي (أصله عند ابن فارس وفعله) ثم جيرانه الذين يخالفونه في حرف واحد. ترتيب المحاور ألفبائي أو بحسب المخارج (ترتيب الخليل).
+  يضمّ الفضاء 1608 جذرًا قرآنيًا ثلاثيًا و3648 جذرًا فعليًا من خارج القرآن (معجم الرموز) من أصل 21952 موضعًا ممكنًا. ومعاني الحروف المعروضة فرضيات منسوبة
+  (جدول العلايلي وأقوال للشدياق، نقلًا عن دراسة محكَّمة)، في ملف `scripts/letter_meanings.json` القابل للتعديل.
 - **الأرقام**: 1651 جذرًا (منها 941 ورد منه فعل)، 1470 فعلًا قرآنيًا في 19353 موضعًا، 3163 مشتقًّا اسميًا، 6236 آية؛
   و7967 فعلًا في المعاجم منها 6497 لم ترد في القرآن.
 
@@ -74,6 +80,13 @@ est donné par cinq dictionnaires classiques (Ibn Fāris, *Maqāyīs al-lugha* ;
 *al-Ṣiḥāḥ* ; al-Fīrūzābādī, *al-Qāmūs al-muḥīṭ* ; Ibn Manẓūr, *Lisān al-ʿarab*, chargé à la demande).
 
 **Site :** <https://hsnsalhi.github.io/roots/>
+
+**Espace des lettres** (`#/space`) : un repère 3D « comme en mathématiques » où chaque axe porte une radicale (1re, 2e, 3e) ; chaque racine
+trilitère est le point dont les coordonnées sont ses trois lettres, et ce point représente le verbe. Une lettre est un plan, deux lettres une
+droite (la racine bilitère, colonne dressée sur sa case du sol), trois lettres un point. Le panneau va de la lettre (articulation, traits,
+sens proposés et attribués) à la racine bilitère (sens commun) puis à la racine trilitère (sens d'Ibn Fāris, verbe) et à ses voisines.
+Les axes sont ordonnés alphabétiquement ou par points d'articulation (ordre d'al-Ḫalīl). 1 608 racines coraniques et 3 648 racines verbales
+hors Coran (Arramooz) sur 21 952 positions possibles.
 
 ## Déploiement (GitHub Pages)
 
@@ -133,6 +146,8 @@ scripts/build_data.py       pipeline de données ;  scripts/dicts.py : analyseur
 scripts/lexicon.py          verbes hors Coran : Arramooz, Wiktionnaire, dictionnaires classiques (morphologie, attestation, fusion)
 scripts/lexica.py           analyseurs du ʿAyn, du Tahḏīb, du Muḥkam et du Tāǧ ; verdicts d'al-Ḫalīl sur les permutations
 scripts/extract_wiktionary.py   réduction de l'extrait kaikki.org du Wiktionnaire
+scripts/build_space.py      données de l'« espace des lettres » (space.json) ; scripts/letter_meanings.json : sens proposés pour les lettres
+src/space/                  vue « espace des lettres » : repère 3D (three.js) dont les axes sont les trois radicales, panneau lettre → bilitère → trilitère
 public/data/                données générées (≈ 80 Mo ; Tahḏīb, Muḥkam, Lisān et Tāǧ dans data/dict/, chargés à la demande par racine)
 .github/workflows/          déploiement GitHub Pages
 ```

@@ -1,3 +1,4 @@
+import type { SpaceFile } from './space/model';
 import type { IndexFile, RootFile, SuraFile } from './types';
 
 const BASE = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/data`;
@@ -45,4 +46,12 @@ export function loadDict(code: string, id: string): Promise<string | null> {
     lisanCache.set(key, p);
   }
   return p;
+}
+
+let spacePromise: Promise<SpaceFile> | null = null;
+
+/** The data of the letter space (verb and core meaning of every triliteral root, roots outside the Quran, letter meanings) */
+export function loadSpace(): Promise<SpaceFile> {
+  if (!spacePromise) spacePromise = getJSON<SpaceFile>(`${BASE}/space.json`);
+  return spacePromise;
 }

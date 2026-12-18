@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { view: 'forest'; letter?: string }
   | { view: 'tree'; bi: string; root?: string; verb?: string }
-  | { view: 'about' };
+  | { view: 'about' }
+  | { view: 'space'; x?: string; y?: string; z?: string };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map((p) => {
@@ -18,6 +19,10 @@ export function parseHash(hash: string): Route {
   }
   if (parts[0] === 'letter' && parts[1]) return { view: 'forest', letter: parts[1] };
   if (parts[0] === 'about') return { view: 'about' };
+  if (parts[0] === 'space') {
+    const letter = (p?: string) => (p && p !== '-' ? p : undefined);
+    return { view: 'space', x: letter(parts[1]), y: letter(parts[2]), z: letter(parts[3]) };
+  }
   return { view: 'forest' };
 }
 
@@ -26,6 +31,12 @@ export function hrefTree(bi: string, root?: string, verb?: string): string {
   if (root) parts.push(root);
   if (root && verb) parts.push(verb);
   return '#/' + parts.map(encodeURIComponent).join('/');
+}
+
+/** The letter space, with a letter chosen on any of its three axes (first, second, third radical) */
+export function hrefSpace(x?: string, y?: string, z?: string): string {
+  if (!x && !y && !z) return '#/space';
+  return '#/space/' + [x, y, z].map((l) => (l ? encodeURIComponent(l) : '-')).join('/');
 }
 
 export function navigate(href: string) {

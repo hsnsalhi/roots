@@ -14,6 +14,7 @@ Inputs (scripts/sources/, see fetch_sources.sh):
 
 Outputs (public/data/):
   index.json             every root with statistics + lemmas (for the forest & search)
+  space.json             the letter space: verb and core meaning of every triliteral root (build_space.py)
   roots/<id>.json        one file per root: verbs (with every Quranic occurrence),
                          nominal derivatives, dictionary entries
   quran/<sura>.json      the Quran text, tokenised to match the corpus word numbering
@@ -433,6 +434,9 @@ def main():
     meta["counts"]["biMeanings"] = len(bi)
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "roots": index, "bi": bi}, f, ensure_ascii=False, separators=(",", ":"))
+    # ---- the three-dimensional letter space (space.json), from the files just written
+    from build_space import build_space
+    print("space.json:", json.dumps(build_space(OUT, arr), ensure_ascii=False))
     print("done in", dt.datetime.now() - t0)
     print(json.dumps(meta["counts"], ensure_ascii=False))
 

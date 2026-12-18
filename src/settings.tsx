@@ -6,9 +6,11 @@ export interface Settings {
   theme: 'auto' | 'light' | 'dark';
   showEmpty: boolean;   // include roots that have no verb in the Quran
   showLexicon: boolean; // draw the verbs of the lexica that are absent from the Quran on the tree
+  spaceOrder: 'alpha' | 'makhraj'; // order of the letters on the axes of the letter space
+  spaceExtra: boolean;  // show the roots outside the Quran in the letter space
 }
 
-const DEFAULTS: Settings = { rule: 'first-two', theme: 'auto', showEmpty: true, showLexicon: true };
+const DEFAULTS: Settings = { rule: 'first-two', theme: 'auto', showEmpty: true, showLexicon: true, spaceOrder: 'alpha', spaceExtra: true };
 const KEY = 'roots-forest-settings';
 
 function read(): Settings {

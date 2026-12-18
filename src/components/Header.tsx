@@ -8,6 +8,7 @@ interface Props {
   index: IndexFile | null;
   bis: BiRoot[];
   aboutOpen?: boolean;
+  spaceOpen?: boolean;
 }
 
 interface Hit {
@@ -24,7 +25,7 @@ function normQuery(q: string): string {
   return normLetters(stripDiacritics(q.trim())).replace(/[\s\-‑ـ]/g, '');
 }
 
-export default function Header({ index, bis, aboutOpen }: Props) {
+export default function Header({ index, bis, aboutOpen, spaceOpen }: Props) {
   const { settings, update } = useSettings();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -167,6 +168,9 @@ export default function Header({ index, bis, aboutOpen }: Props) {
           </div>
         )}
       </div>
+      <a className="iconbtn" href={spaceOpen ? '#/' : '#/space'} title={spaceOpen ? 'العودة إلى الغابة' : 'فضاء الحروف: معلم ثلاثي الأبعاد للجذور'} aria-label="فضاء الحروف" aria-current={spaceOpen ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /></svg>
+      </a>
       <a className="iconbtn" href="#/about" title="حول التطبيق والمصادر" aria-label="حول التطبيق" aria-current={aboutOpen ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
       </a>

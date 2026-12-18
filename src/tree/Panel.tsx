@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IMPF_VOWEL, LETTER_NAMES, MOOD, POS, SOURCES, SOURCE_ORDER, TENSE, VOICE, arNum, biliteralOf, dashed, pgnLabel, plural, spaced, verbFormOf } from '../roots';
-import { hrefTree, type Route } from '../router';
+import { hrefSpace, hrefTree, type Route } from '../router';
 import { loadDict } from '../data';
 import { useSettings } from '../settings';
 import type { BiRoot, IndexFile, LexVerb, Noun, PermRoot, RootFile, Verb, VerbForm } from '../types';
@@ -275,7 +275,16 @@ function RootSection({ bi, file, index, onVerb }: { bi: BiRoot; file: RootFile; 
   return (
     <>
       <h2>
-        {spaced(file.r)} <span className="sub">جذر ثلاثي من شجرة {dashed(bi.id)}</span>
+        {spaced(file.r)}{' '}
+        <span className="sub">
+          {file.letters.length === 4 ? 'جذر رباعي' : 'جذر ثلاثي'} من شجرة {dashed(bi.id)}
+          {file.letters.length === 3 && (
+            <>
+              {' · '}
+              <a href={hrefSpace(file.letters[0], file.letters[1], file.letters[2])}>موضعه في فضاء الحروف</a>
+            </>
+          )}
+        </span>
       </h2>
       <div className="stat-row">
         <div className="stat"><b>{arNum(file.verbs.length)}</b> {file.verbs.length === 1 ? 'فعل في القرآن' : 'أفعال في القرآن'}</div>

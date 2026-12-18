@@ -8,6 +8,7 @@ import Header from './components/Header';
 import Forest3D from './forest3d/Forest3D';
 import TreeView from './tree/TreeView';
 import About from './components/About';
+import SpaceView from './space/SpaceView';
 
 export default function App() {
   return (
@@ -38,6 +39,10 @@ function Shell() {
     if (route.view === 'tree') {
       document.title = `${dashed(route.bi)}${route.root ? ' · ' + route.root : ''} — غابة الجذور`;
     } else if (route.view === 'about') document.title = 'حول التطبيق والمصادر — غابة الجذور';
+    else if (route.view === 'space') {
+      const letters = [route.x, route.y, route.z];
+      document.title = (letters.some(Boolean) ? `(${letters.map((l) => l ?? '·').join('، ')}) · ` : '') + 'فضاء الحروف — غابة الجذور';
+    }
     else document.title = 'غابة الجذور — جذور أفعال القرآن الكريم';
   }, [route]);
 
@@ -45,6 +50,7 @@ function Shell() {
   if (route.view === 'about') content = <About index={index} />;
   else if (error) content = <div className="error">تعذّر تحميل البيانات: {error}</div>;
   else if (!index) content = <div className="loading"><div><div className="spinner" />جارٍ تحميل الغابة…</div></div>;
+  else if (route.view === 'space') content = <SpaceView index={index} route={route} />;
   else if (route.view === 'tree') {
     const bi = biMap.get(route.bi);
     if (!bi) {
@@ -62,7 +68,7 @@ function Shell() {
 
   return (
     <div className="app">
-      <Header index={index} bis={bis} aboutOpen={route.view === 'about'} />
+      <Header index={index} bis={bis} aboutOpen={route.view === 'about'} spaceOpen={route.view === 'space'} />
       <main className="main">{content}</main>
     </div>
   );
